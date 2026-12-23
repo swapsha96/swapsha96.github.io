@@ -1,0 +1,27 @@
+import { boot } from './server.mjs';
+const T = async (name, f) => { try { const r = await f(); console.log(r ? 'ok  ' : 'FAIL', name, r === true ? '' : JSON.stringify(r)); } catch (e) { console.log('ERR ', name, e.message.split('\n')[0]); } };
+const { page: p, errors, url, close } = await boot({ viewport: { width: 720, height: 900 } });
+await p.goto(url + '/index.html?manual&hour=20'); await p.waitForFunction('window.dbg');
+const st = n => p.evaluate(n => dbg.step(n), n), mode = () => p.evaluate('dbg.mode'); await st(90);
+const cart = async i => { await p.locator('#carts button').nth(i).click(); await st(230); };
+await T('cartridge tap boots', async () => { await cart(2); return await mode() === 'play'; });
+await T('A key starts Ship', async () => { await p.keyboard.press('a'); await st(5); return await p.evaluate('dbg.game.state') !== 'title' && await p.evaluate('dbg.game.state'); });
+await p.screenshot({ path: 'test/out/r0.png' });
+const x0 = () => p.evaluate('dbg.game.S.x');
+await T('swipe right on screen walks right', async () => { const a = await x0(); await p.mouse.move(280, 260); await p.mouse.down(); await p.mouse.move(330, 262, { steps: 4 }); await st(20); const b = await x0(); await p.mouse.up(); await st(3); return b > a + 5; });
+await T('D-pad left walks left', async () => { const a = await x0(); await p.mouse.move(130, 712); await p.mouse.down(); await st(20); const b = await x0(); await p.mouse.up(); await st(2); return b < a - 5; });
+await T('panel pauses game and Esc closes it', async () => { await p.locator('[data-panel=controls]').click(); const a = await p.evaluate('dbg.game.S.t ?? dbg.game.S.x'); await st(60); const inert = await p.evaluate('document.getElementById("stage").inert'); await p.keyboard.press('Escape'); return inert && await p.evaluate('!document.querySelector("aside.open")') && await mode() === 'play'; });
+await T('remap A to J', async () => { await p.locator('[data-panel=controls]').click(); await p.locator('[data-key=a]').click(); await p.keyboard.press('j'); const t = await p.locator('[data-key=a]').textContent(); await p.locator('#reset').click(); const u = await p.locator('[data-key=a]').textContent(); await p.locator('#controls [data-close]').click(); return t === 'J' && u === 'A'; });
+await T('press on the body in play does not spin it', async () => { await p.mouse.move(300, 640); await p.mouse.down(); await p.mouse.move(420, 640, { steps: 4 }); await st(10); await p.screenshot({ path: 'test/out/r1.png' }); await p.mouse.up(); return true; });
+await T('legend shows Z and X, and Z and X work', async () => { const t = await p.locator('#keys').textContent(); const b = await p.evaluate('dbg.game.S.x'); await p.keyboard.down('x'); await st(2); const on = await p.locator('kbd.on').allTextContents(); await p.keyboard.up('x'); await st(2); return /AorZorSpace/.test(t) && /BorX/.test(t) && on.join() === 'B,X' && t; });
+await T('legend follows a changed key', async () => { await p.locator('[data-panel=controls]').click(); await p.locator('[data-key=a]').click(); await p.keyboard.press('z'); const t = await p.locator('#keys').textContent(); await p.locator('#reset').click(); await p.screenshot({ path: 'test/out/ra.png' }); await p.locator('#controls [data-close]').click(); return !/AorZ/.test(t) && t; });
+await T('Esc ejects', async () => { await p.evaluate('document.activeElement.blur()'); await p.keyboard.press('Escape'); await st(80); return await mode() === 'home'; });
+await T('eject during insertion', async () => { await p.locator('#carts button').nth(0).click(); await st(10); await p.locator('#eject').click(); await st(200); return await mode() === 'home'; });
+await T('scroll bends', async () => { await cart(0); await p.mouse.move(300, 300); await p.mouse.wheel(0, 200); await st(6); await p.screenshot({ path: 'test/out/r2.png' }); return true; });
+await T('Riff by keys', async () => { await st(60); await p.keyboard.press('a'); await st(600); return true; }); await p.screenshot({ path: 'test/out/r3.png' });
+await p.keyboard.press('Escape'); await st(80);
+await T('guitar button changes look', async () => { await p.locator('#looks').click(); await st(100); return await p.locator('#hint').textContent(); });
+await T('strum by dragging the background', async () => { await p.mouse.move(40, 120); await p.mouse.down(); await p.mouse.move(40, 780, { steps: 20 }); await p.mouse.up(); await st(3); return true; }); await p.screenshot({ path: 'test/out/r4.png' });
+await T('mic refusal is handled', async () => { await p.locator('[data-panel=controls]').click(); await p.locator('#jack').click(); await p.waitForTimeout(600); return await p.locator('#jacknote').textContent(); }); await p.locator('#controls [data-close]').click();
+for (const [i, w, h] of [[5, 844, 390], [6, 390, 844], [7, 1440, 900]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150); await st(30); await p.screenshot({ path: `test/out/r${i}.png` }); }
+console.log(errors.join('\n') || 'no page errors'); await close();

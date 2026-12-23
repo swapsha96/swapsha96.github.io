@@ -1,0 +1,16 @@
+<!DOCTYPE html><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P"><canvas id="c" width="240" height="180"></canvas>
+<script type="module">
+import * as os from './os.js'; window.os = os; await os.loadFonts();
+const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false;
+const K = ['up','down','left','right','a','b','start'];
+window.load = async id => {
+  const cart = (await import('./carts/' + id + '.js')).default, held = {}; let prev = {}, whammy = 0;
+  const game = cart.start({ shake(){}, flash(){} });
+  const L = document.createElement('canvas'); L.width = 240; L.height = 200; const lg = L.getContext('2d'); lg.imageSmoothingEnabled = false; cart.label(lg, 240, 200);
+  window.label = () => L.toDataURL();
+  window.game = game;
+  window.step = (n, keys, w) => { for (const k of K) held[k] = keys.includes(k); whammy = w || 0; for (let i = 0; i < n; i++) { const input = { down: { ...held }, hit: {}, up: {}, whammy }; for (const k of K) { input.hit[k] = held[k] && !prev[k]; input.up[k] = !held[k] && prev[k]; } prev = { ...held }; game.update(1/60, input); game.draw(g); } };
+  window.shot = () => c.toDataURL();
+};
+window.ready = 1;
+</script>

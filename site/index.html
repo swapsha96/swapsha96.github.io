@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swapnil Sharma</title>
+<meta name="description" content="Swapnil Sharma. Engineer, plays guitar, not Batman. This site is a game console you can play.">
+<link rel="canonical" href="https://swapnil.wtf/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://swapnil.wtf/">
+<meta property="og:title" content="Swapnil Sharma">
+<meta property="og:description" content="Engineer. Plays guitar. Not Batman. Pick a cartridge.">
+<meta property="og:image" content="https://swapnil.wtf/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#241510">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Press+Start+2P&family=VT323&family=Yellowtail&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#241510;--deep:#170c08;--cream:#fff0d2;--soft:#d9c3ad;--red:#e3263f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--ground);color:var(--cream);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block}
+#strings,#stage{position:fixed;inset:0;width:100%;height:100%}
+#stage{touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));pointer-events:none;z-index:3}
+header>*{pointer-events:auto}
+header>div{text-shadow:0 0 5px var(--ground),0 0 5px var(--ground),0 0 10px var(--ground),0 0 16px var(--ground)}
+h1{font-size:20px;line-height:1.15;margin:3px 0 0;font-weight:700}
+header p{margin:1px 0 0;color:var(--soft);font-size:15px;line-height:1.3}
+nav{display:flex;gap:6px;flex:none}
+nav button{padding:0 14px;border-radius:10px;background:var(--deep);font-weight:600;white-space:nowrap}
+nav button:hover{filter:brightness(1.35)}
+#keys{display:flex;flex-wrap:wrap;gap:5px 14px;color:var(--soft);font-size:14px;padding-top:7px;text-shadow:0 0 6px var(--ground),0 0 6px var(--ground)}
+#keys span{display:flex;align-items:center;gap:4px}
+kbd{font:600 14px/1 "Familjen Grotesk",sans-serif;min-width:28px;height:28px;display:inline-grid;place-items:center;padding:0 7px;border-radius:6px;background:var(--deep);color:var(--cream);box-shadow:inset 0 -3px 0 #0000004d;text-shadow:none}
+kbd.on{background:var(--cream);color:#1d1029}
+[hidden]{display:none!important}
+.playing #who{display:none}
+#tray{background:linear-gradient(#0000,var(--ground) 45%);position:fixed;inset:auto 0 0;z-index:2;padding:0 16px max(12px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:6px;pointer-events:none;transition:transform .45s cubic-bezier(.3,.9,.3,1)}
+.busy #tray{transform:translateY(115%);visibility:hidden;transition:transform .35s,visibility 0s .35s}
+#carts{display:flex;align-items:flex-start;gap:clamp(8px,2vw,18px);pointer-events:auto}
+#carts button{width:clamp(76px,21vw,104px);padding:0;font-size:14px;line-height:1.2;font-weight:600;transition:transform .18s}
+#carts button:hover,#carts button:focus-visible{transform:translateY(-9px)}
+#carts i{display:block;border-radius:9px 9px 4px 4px;padding:7px 7px 11px;margin-bottom:6px;box-shadow:inset 0 2px 0 #ffffff59,inset 0 -5px 0 #00000038,0 6px 0 var(--deep)}
+#carts canvas{width:100%;border-radius:4px;image-rendering:pixelated}
+#hint{margin:0;color:var(--soft);font-size:14px;text-align:center;min-height:21px}
+aside{position:fixed;inset:0 0 0 auto;width:min(420px,100%);z-index:4;background:#fff0d2;color:#1d1029;padding:max(18px,env(safe-area-inset-top)) 24px 28px;overflow:auto;transform:translateX(102%);visibility:hidden;transition:transform .35s cubic-bezier(.3,.9,.3,1),visibility 0s .35s;user-select:text;-webkit-user-select:text}
+aside.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+aside h2{font-size:32px;line-height:1.05;margin:26px 0 12px}
+aside h3{font-size:19px;margin:26px 0 4px;padding-top:16px;border-top:2px solid #1d1029}
+aside p{margin:0 0 10px}
+aside ul{list-style:none;margin:22px 0 0;padding:0}
+aside a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;color:inherit;text-decoration:none;font-weight:700;font-size:19px;border-top:2px solid #1d1029}
+aside a span{font-weight:400;font-size:15px;color:#5d4a63;overflow-wrap:anywhere;text-align:right}
+#links h3{border:0;padding:0;margin:24px 0 6px;font-size:16px;color:#5d4a63}
+#links ul{margin:0}
+aside a:hover{color:#b3122b}
+aside button{background:#1d1029;color:#fff0d2;padding:0 16px;border-radius:10px;font-weight:600}
+aside :focus-visible{outline-color:#b3122b}
+.map{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px 12px;align-items:center;margin:10px 0 12px}
+.map small{display:block;font-size:14px;line-height:1.25;color:#5d4a63}
+.map button{min-width:64px;padding:0 10px}
+#reset{background:none;color:inherit;text-decoration:underline;padding:0}
+#lamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+#lamps span{display:grid;justify-items:center;padding:8px 0;border-radius:8px;background:#e8d3ab;font-size:19px;line-height:1.3}
+#lamps b{font-size:15px;font-weight:600}
+#lamps .on{background:#d3251c;color:#fff}
+#wait{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--soft)}
+@media(max-width:480px){header p{display:none}nav button{padding:0 11px;font-size:15px}#carts button{font-size:13px}}
+#keys{flex-direction:column;gap:10px}
+@media(max-width:1000px){#keys{position:fixed;inset:auto 0 14px;margin:auto;width:max-content;max-width:calc(100% - 24px);flex-direction:row;justify-content:center;gap:8px 16px;padding:9px 14px;border-radius:12px;background:var(--ground);animation:peek 11s both}}
+@keyframes peek{0%,26%{opacity:0;transform:translateY(12px)}30%,94%{opacity:1;transform:none}100%{opacity:0}}
+@media(max-height:640px){#carts button{width:70px}#hint{display:none}}
+@media(max-height:500px) and (min-aspect-ratio:13/10){#tray{inset:0 0 0 auto;width:min(46vw,360px);align-content:end;background:linear-gradient(90deg,#0000,var(--ground) 40%)}#carts{display:grid;grid-template-columns:auto auto;gap:8px 18px}#carts button{width:84px}.busy #tray{transform:translateX(110%)}#who{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="strings" aria-hidden="true"></canvas>
+<div id="wait">Tuning up…</div>
+<canvas id="stage" tabindex="0" aria-label="Swap 96, a handheld game console you can spin and play. Arrow keys move, Z is A, X is B, V bends the whammy bar, Escape ejects."></canvas>
+<header>
+  <div><div id="who"><h1>Swapnil Sharma</h1><p>Engineer. Plays guitar. Not Batman.</p></div><div id="keys" hidden aria-hidden="true"></div></div>
+  <nav><button id="eject" hidden>Eject</button><button id="looks">Guitars</button><button data-panel="controls">Controls</button><button data-panel="links">Links</button></nav>
+</header>
+<section id="tray" aria-label="Cartridges"><div id="carts"></div><p id="hint"></p></section>
+<aside id="links" aria-label="About and links">
+  <button data-close>Back to the console</button>
+  <h2>Hey, I’m Swapnil</h2>
+  <p>I love playing guitar, lifting weights, long drives, and video games. I like to believe I’m Batman, but I’m just an engineer who loves a good laugh.</p>
+  <h3>Work</h3>
+  <ul>
+    <li><a href="https://www.linkedin.com/in/swapsha96">LinkedIn <span>swapsha96</span></a></li>
+    <li><a href="https://github.com/swapsha96">GitHub <span>swapsha96</span></a></li>
+    <li><a href="mailto:swap.sha96@gmail.com">Email <span>swap.sha96@gmail.com</span></a></li>
+  </ul>
+  <h3>Say hi</h3>
+  <ul>
+    <li><a href="https://www.instagram.com/swapsha96">Instagram <span>swapsha96</span></a></li>
+    <li><a href="https://x.com/swapsha96">Twitter <span>swapsha96</span></a></li>
+  </ul>
+  <h3>Off the clock</h3>
+  <ul>
+    <li><a href="https://psnprofiles.com/swapsha96">PlayStation <span>swapsha96</span></a></li>
+    <li><a href="https://www.goodreads.com/user/show/86722040-swapnil-sharma">Goodreads <span>what I’m reading</span></a></li>
+  </ul>
+</aside>
+<aside id="controls" aria-label="Controls">
+  <button data-close>Back to the console</button>
+  <h2>Play it your way</h2>
+  <p>Everything works at once. Swap whenever you like.</p>
+  <h3>Real guitar</h3>
+  <p>Six open strings, six controls. Hold a note to hold the button, and use your real whammy bar to bend the screen.</p>
+  <div id="lamps"></div>
+  <button id="jack">Plug in</button>
+  <p id="jacknote" role="status" style="margin-top:10px">Uses your microphone or audio interface. The sound stays in this page.</p>
+  <h3>Keyboard</h3>
+  <p>Click a key to change it.</p>
+  <div class="map"><span>Up</span><button data-key="up"></button><span>A<small data-also="a"></small></span><button data-key="a"></button><span>Down</span><button data-key="down"></button><span>B<small data-also="b"></small></span><button data-key="b"></button><span>Left</span><button data-key="left"></button><span>Bend<small data-also="bend"></small></span><button data-key="bend"></button><span>Right</span><button data-key="right"></button><span>Eject</span><button data-key="eject"></button></div>
+  <button id="reset">Put the keys back</button>
+  <h3>Mouse and touch</h3>
+  <p>Press the buttons on the console, or use its screen: tap for A, swipe to move, right-click for B. Scroll or pull the chrome bar to bend.</p>
+  <h3>Game controller</h3>
+  <p>The right stick bends, and it rumbles. <strong id="padstate">Plug one in and press any button.</strong></p>
+</aside>
+<script>
+// Works even if the 3D never loads.
+function panel(id) {
+  const was = document.querySelector('aside.open'); document.querySelectorAll('aside').forEach(a => a.classList.toggle('open', a.id === id));
+  for (const e of [document.querySelector('header'), document.getElementById('tray'), document.getElementById('stage')]) e.inert = !!id;
+  if (id) document.querySelector('#' + id + ' [data-close]').focus({ preventScroll: true }); else if (was) document.querySelector('[data-panel=' + was.id + ']')?.focus({ preventScroll: true });
+  dispatchEvent(new Event('panel'));
+}
+document.querySelectorAll('[data-panel]').forEach(b => { b.onclick = () => panel(b.dataset.panel); }); document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => panel(null); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('aside.open')) panel(null); });
+addEventListener('error', e => { if (e.target?.src?.includes('main.js')) document.getElementById('wait').textContent = 'The console could not load. The links still work.'; }, true);
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

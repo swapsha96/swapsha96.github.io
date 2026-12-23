@@ -1,40 +1,7 @@
 {
-  "name": "gba-portfolio",
+  "name": "swapnil-wtf",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
-  "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "astro": "astro",
-    "test:unit": "vitest run",
-    "test:e2e": "playwright test",
-    "test": "npm run test:unit && npm run test:e2e",
-    "prepare": "husky"
-  },
-  "dependencies": {
-    "astro": "^6.0.1",
-    "shaders": "^4.0.1"
-  },
-  "devDependencies": {
-    "@astrojs/check": "^0.9.7",
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.58.2",
-    "@types/node": "^25.4.0",
-    "husky": "^9.1.7",
-    "jsdom": "^27.0.1",
-    "lint-staged": "^16.4.0",
-    "prettier": "^3.8.3",
-    "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
-  },
-  "lint-staged": {
-    "*.{ts,astro,css,md,json}": [
-      "prettier --write"
-    ]
-  }
+  "scripts": { "dev": "npx --yes serve site", "test": "node test/guitar.mjs && node test/real.mjs" },
+  "devDependencies": { "@fontsource-variable/familjen-grotesk": "^5", "@fontsource/press-start-2p": "^5", "@fontsource/vt323": "^5", "@fontsource/yellowtail": "^5", "playwright-core": "^1" }
 }

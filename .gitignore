@@ -1,26 +1,9 @@
-# Build
+node_modules/
+test/out/
+.DS_Store
+.claude/
+.env
 dist/
 .astro/
-
-# Dependencies
-node_modules/
-
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Environment
-.env
-.env.production
-.DS_Store
-
-# Editor
-.vscode/
-.idea/
-*.sublime-workspace
-
-# Testing
 playwright-report/
 test-results/

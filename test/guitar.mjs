@@ -1,0 +1,9 @@
+import { Tracker, STRINGS, stringFor } from '../site/guitar.js';
+const sr = 48000; // plucked strings with decay, harmonics, noise, and a bend
+function pluck(m, dur, bend = 0) { const n = sr * dur | 0, o = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / sr; ph += 2 * Math.PI * 440 * 2 ** ((m + bend * Math.max(0, Math.min(1, (t - .2) / .2)) - 69) / 12) / sr; let v = 0; for (let h = 1; h < 9; h++) v += Math.sin(ph * h + h) / h ** 1.1 * Math.exp(-t * (1.2 + h * .5)); o[i] = v * .16 * Math.min(1, t * 400) + (Math.random() - .5) * .004 + (t < .004 ? (Math.random() - .5) * .2 : 0); } return o; }
+let bad = 0;
+const run = (sig, each) => { const tr = new Tracker(), pad = new Float32Array(sr * .3 | 0), s = new Float32Array(pad.length + sig.length); s.set(sig, pad.length); let first = 0; for (let p = 2048; p < s.length; p += 800) { const h = tr.hits; tr.feed(s.subarray(p - 2048, p), sr, 1 / 60); if (tr.hits > h && !first) first = (p - pad.length) / sr * 1000; each?.(tr, (p - pad.length) / sr); } return [tr, first]; };
+for (const [name, m, k] of STRINGS) { let seen = -1; const [tr, ms] = run(pluck(m, .8), t => { if (t.string >= 0) seen = t.string; }); const ok = seen === stringFor(m) && tr.hits === 1; if (!ok) bad++; console.log(name, k, 'string', seen, 'hits', tr.hits, 'latency', ms.toFixed(0) + 'ms', ok ? 'ok' : 'BAD'); }
+for (const b of [-2, 2]) { let end = 0; run(pluck(55, .7, b), (t, s) => { if (s > .5 && t.string >= 0) end = t.bend; }); console.log('bend', b, '->', end.toFixed(2)); if (Math.sign(end) !== Math.sign(b) || Math.abs(end) < .7) bad++; }
+const seq = [40, 45, 50, 55, 59, 64, 55, 55, 55], S = new Float32Array(seq.length * sr * .25); seq.forEach((m, i) => { const p = pluck(m, .25); S.set(p, i * sr * .25); }); const [t] = run(S); console.log('fast run hits', t.hits, 'of', seq.length); if (t.hits !== seq.length) bad++;
+console.log(bad ? 'FAILED ' + bad : 'all good');
